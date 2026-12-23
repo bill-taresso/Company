@@ -46,12 +46,13 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bot
 <main class="wrap">
 
 <section id="v-start" class="stack" hidden>
-  <h2>Ποιος απογράφει;</h2>
+  <h2 id="hello">Ποιος απογράφει;</h2>
   <form id="fstart" class="stack">
-    <div><label for="name">Όνομα</label><select id="name" required></select></div>
+    <div id="nwrap"><label for="name">Όνομα</label><select id="name" required></select></div>
     <div id="oname" hidden><label for="name2">Ονοματεπώνυμο</label><input id="name2" autocomplete="name"></div>
     <fieldset id="locs"><legend>Χώρος που απογράφεις</legend><div></div><p class="mut" id="lhint"></p></fieldset>
     <button class="p" style="width:100%">Ξεκίνα την απογραφή</button>
+    <button type="button" class="t" id="notme" data-a="notme" hidden>Δεν είσαι εσύ; Διάλεξε όνομα</button>
   </form>
 </section>
 
@@ -97,6 +98,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bot
       <form id="flist" class="stack"><div><label for="lname">Όνομα λίστας</label><input id="lname" placeholder="π.χ. Επάνω όροφος" required></div>
       <div><label for="lwho">Ποιος την απογράφει</label><select id="lwho"></select></div>
       <div><label for="ltext">Περιγραφές, μία σε κάθε γραμμή</label><textarea id="ltext" rows="8" required></textarea></div><button>Αποθήκευση λίστας</button></form></div>
+    <div class="card stack"><h2>Προσωπικά links</h2><p class="mut">Κάθε link ανοίγει κατευθείαν με το όνομα του υπαλλήλου. Η «Αποστολή» ανοίγει Viber, μήνυμα ή email από το κινητό σου.</p><div id="links"></div></div>
     <div class="card stack"><h2>Απογραφές</h2><div id="sess"></div>
       <form id="fnew" class="stack"><div><label for="ntitle">Νέα απογραφή</label><input id="ntitle" placeholder="π.χ. Απογραφή 30/06/2027" required></div><button>Άνοιγμα νέας απογραφής</button></form></div>
   </div>
@@ -120,6 +122,9 @@ const PEOPLE={
  'Άλλοι':['Λευτέρης Γούναρης','Αλέξανδρος Στεργιόπουλος']};
 const HOME={'Δήμητρα Μαυροειδή':LOCS[0],'Φωτεινή':LOCS[0]}; // σταθερός χώρος μέσα στην Κόρινθο
 const ALIAS={'Πέπη':'Πέπη Μπλίτσα','Βαγγέλης':'Βαγγέλης Κορνάρος','Δήμητρα':'Δήμητρα Μαυροειδή','Βαγγέλης QC':'Βαγγέλης Κοντορίνης','Χρύσανθος':'Χρύσανθος Φουντουλάκης','Αναστάσης':'Αναστάσης Καραμιχάλης','Γιώργος QC':'Γιώργος Αγγελάκης','Βασίλης (κάψουλα)':'Βασίλης Γούλας','Ζωγράφος':'Ζωγράφος Ασλάνογλου','Διονύσης':'Διονύσης Λυπίτκας','Γιάννης':'Γιάννης Μαλαβάζος','Πέρης':'Πέρης Ρούκης','Νώντας':'Νώντας Καλλιακάτσος','Βασίλης':'Βασίλης Γούλας','Ανδρέας':'Ανδρέας Ασλάνογλου','Σωτήρης':'Σωτήρης Ψυχογιός'}; // παλιά ονόματα
+// Σταθερά προσωπικά links (?u=...). Μην αλλάξεις τα αριστερά: έχουν σταλεί σε κόσμο.
+const LINKS={lypitkas:'Διονύσης Λυπίτκας',aggelakis:'Γιώργος Αγγελάκης',malavazos:'Γιάννης Μαλαβάζος',antonis:'Αντώνης',fountoulakis:'Χρύσανθος Φουντουλάκης',karamichalis:'Αναστάσης Καραμιχάλης',giazitzis:'Παναγιώτης Γιαζιτζής',fotopoulos:'Νίκος Φωτόπουλος',paslis:'Κωνσταντίνος Πασλής',kontorinis:'Βαγγέλης Κοντορίνης',blitsa:'Πέπη Μπλίτσα',roukis:'Πέρης Ρούκης',kalliakatsos:'Νώντας Καλλιακάτσος',goulas:'Βασίλης Γούλας',andreas:'Ανδρέας Ασλάνογλου',psychogios:'Σωτήρης Ψυχογιός',paschalis:'Πασχάλης',solomos:'Βαγγέλης Σολωμός',tsinakis:'Παναγιώτης Τσινάκης',liontos:'Παναγιώτης Λιόντος',kornaros:'Βαγγέλης Κορνάρος',mavroeidi:'Δήμητρα Μαυροειδή',foteini:'Φωτεινή',zografos:'Ζωγράφος Ασλάνογλου',tartaris:'Βασίλης Ταρτάρης',gounaris:'Λευτέρης Γούναρης',stergiopoulos:'Αλέξανδρος Στεργιόπουλος'};
+const linkOf=u=>'https://bill-taresso.github.io/Company/apografi.html?u='+u;
 const groupOf=n=>Object.keys(PEOPLE).find(g=>PEOPLE[g].includes(n));
 // Ίδια αναζήτηση για τόνους, πεζά/κεφαλαία και ελληνικά/λατινικά γράμματα που μοιάζουν (Α/A, Ρ/P ...)
 const LOOK={'Α':'A','Β':'B','Ε':'E','Ζ':'Z','Η':'H','Ι':'I','Κ':'K','Μ':'M','Ν':'N','Ο':'O','Ρ':'P','Τ':'T','Υ':'Y','Χ':'X'};
@@ -181,6 +186,10 @@ const setLoc=v=>document.querySelectorAll('[name=loc]').forEach(x=>x.checked=x.v
 function pick(n,loc){const g=groupOf(n);$('name').value=!n?'':g?n:'*';$('oname').hidden=$('name').value!=='*';if(n&&!g&&n!=='*')$('name2').value=n;
   setLoc(LOCS.includes(loc)?loc:LOCS.includes(g)?g:HOME[n]||'');$('lhint').textContent=g==='Κόρινθος'&&!HOME[n]?'Διάλεξε Εργοστάσιο ή Αποθήκη.':''}
 if(S.me&&ALIAS[S.me.name]){S.me.name=ALIAS[S.me.name];ls.set('me',S.me)}
+// Προσωπικό link: μπαίνει κατευθείαν, ρωτάει μόνο χώρο αν δεν είναι δεδομένος
+const own=LINKS[(new URLSearchParams(location.search).get('u')||'').toLowerCase()];
+const fixed=n=>{S.fixed=n;$('nwrap').hidden=!!n;$('notme').hidden=!n;$('hello').textContent=n||'Ποιος απογράφει;'};
+if(own){const g=groupOf(own),l=S.me?.name===own&&LOCS.includes(S.me.loc)?S.me.loc:LOCS.includes(g)?g:HOME[own];fixed(own);if(l){S.me={name:own,loc:l};ls.set('me',S.me)}else{S.me=null;pick(own,'')}}
 if(S.me&&!LOCS.includes(S.me.loc)){pick(S.me.name,'');S.me=null}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
@@ -242,7 +251,8 @@ function drawOffice(){
   if(S.o==='map')$('maps').innerHTML=S.desc.length?Object.entries(S.lists).map(([id,l])=>`<h2 style="margin:16px 0 8px">${h(l.name)}</h2><div class="list">${S.desc.filter(i=>i.c.startsWith(id+'|')).map(mapRow).join('')}</div>`).join(''):'<p>Δεν υπάρχει λίστα με περιγραφές.</p>';
   if(S.o==='all'){const w=norm($('oq').value).split(' ').filter(Boolean),l=all.filter(e=>{const n=norm([e.code,e.desc,e.note,e.by,e.loc].join(' '));return w.every(x=>n.includes(x))});$('all').innerHTML=l.slice(0,200).map(e=>card(e,1)).join('')+(l.length>200?`<p class="mut" style="margin-top:12px">Φαίνονται οι 200 πιο πρόσφατες από ${l.length}. Χρησιμοποίησε την αναζήτηση.</p>`:'')||'<p>Καμία εγγραφή.</p>'}
   if(S.o==='sum')$('sum').innerHTML=totals().map(t=>`<div class="it" style="display:flex;justify-content:space-between;gap:12px;padding:12px 0"><span><b>${h(t.desc)}</b><span class="mut">${h(t.code)}</span>${t.mix?'<span class="mut" style="color:var(--red);display:block">Έχει μετρηθεί σε διαφορετικές μονάδες</span>':''}</span><span class="q">${num(t.qty)} ${h(t.unit)}</span></div>`).join('')||'<p style="padding:16px 0">Κανένα σύνολο ακόμα.</p>';
-  if(S.o==='set'){$('lists').innerHTML=Object.entries(S.lists).map(([k,l])=>`<div class="row" style="justify-content:space-between"><span><b>${h(l.name)}</b> <span class="mut">${S.desc.filter(i=>i.c.startsWith(k+'|')).length} περιγραφές${l.who?' · '+h(l.who):''}</span></span><span><button class="t" data-le="${h(k)}">Αλλαγή</button><button class="t d" data-ld="${h(k)}">Διαγραφή</button></span></div>`).join('')||'<p class="mut">Καμία λίστα.</p>';
+  if(S.o==='set'){$('links').innerHTML=Object.entries(LINKS).map(([u,n])=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${h(n)}</b><p class="mut" style="overflow-wrap:anywhere">${h(linkOf(u))}</p><div class="row"><button class="t" data-lc="${u}">Αντιγραφή</button>${navigator.share?`<button class="t" data-ls="${u}">Αποστολή</button>`:''}</div></div>`).join('');
+    $('lists').innerHTML=Object.entries(S.lists).map(([k,l])=>`<div class="row" style="justify-content:space-between"><span><b>${h(l.name)}</b> <span class="mut">${S.desc.filter(i=>i.c.startsWith(k+'|')).length} περιγραφές${l.who?' · '+h(l.who):''}</span></span><span><button class="t" data-le="${h(k)}">Αλλαγή</button><button class="t d" data-ld="${h(k)}">Διαγραφή</button></span></div>`).join('')||'<p class="mut">Καμία λίστα.</p>';
     $('iinfo').textContent=S.items.length?`${num(S.items.length)} κωδικοί${S.meta.itemsAt?', ενημέρωση '+time(S.meta.itemsAt):''}. Νέο αρχείο αντικαθιστά τη λίστα. Οι εγγραφές μένουν.`:'Δεν έχουν περαστεί κωδικοί.';
     const ss={[S.meta.sid]:S.meta.title,...S.meta.sessions};$('sess').innerHTML=Object.entries(ss).map(([k,t])=>`<div class="row" style="justify-content:space-between;min-height:48px"><span>${h(t)}</span>${k===S.meta.sid?'<b class="done">Ενεργή</b>':`<button data-act="${h(k)}">Κάνε ενεργή</button>`}</div>`).join('')}
 }
@@ -319,6 +329,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(d.ld){const l=S.lists[d.ld];putList(d.ld,null).then(ok=>ok&&toast('Η λίστα διαγράφηκε. Οι εγγραφές μένουν.',()=>putList(d.ld,l)))}
   else if(d.act)activate(d.act,S.meta.sessions[d.act]);
   else if(d.a==='who'){pick(S.me.name,S.me.loc);S.me=null;draw()}
+  else if(d.a==='notme'){fixed(null);pick('','')}
+  else if(d.lc)navigator.clipboard.writeText(linkOf(d.lc)).then(()=>toast('Αντιγράφηκε το link: '+LINKS[d.lc]),()=>toast('Κράτα πατημένο το link για αντιγραφή.'))
+  else if(d.ls)navigator.share({text:`Απογραφή Taresso, ${LINKS[d.ls]}. Το προσωπικό σου link:`,url:linkOf(d.ls)}).catch(()=>{})
   else if(d.a==='more'){S.n+=100;draw()}
   else if(d.a==='free1'){$('free').hidden=false;$('fdesc').value=$('q').value;draw();$('free').scrollIntoView({block:'center'});$('fdesc').focus()}
   else if(d.a==='free0'){$('free').hidden=true;draw()}
