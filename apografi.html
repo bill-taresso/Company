@@ -109,13 +109,14 @@ const $=id=>document.getElementById(id), LIVE=/(^|\.)github\.io$/.test(location.
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem('apo_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('apo_'+k,JSON.stringify(v))}catch{}}};
 const LOCS=['Κόρινθος Εργοστάσιο','Κόρινθος Αποθήκη','Αθήνα','Κατάστημα Κολωνακίου'];
-// Όνομα, ρόλος. Όσοι είναι στην Κόρινθο διαλέγουν Εργοστάσιο ή Αποθήκη.
+// Όσοι είναι στην Κόρινθο διαλέγουν Εργοστάσιο ή Αποθήκη.
 const PEOPLE={
- 'Αθήνα':[['Διονύσης','ποιοτικός έλεγχος'],['Γιώργος QC','ποιοτικός έλεγχος'],['Γιάννης','ποιοτικός έλεγχος'],['Αντώνης','διανομέας'],['Χρύσανθος','διανομέας'],['Αναστάσης','τεχνικός'],['Παναγιώτης Γιαζιτζής','πωλητής'],['Νίκος Φωτόπουλος','πωλητής'],['Κωνσταντίνος Πασλής','πωλητής']],
- 'Κόρινθος':[['Πέρης','ψήστης'],['Νώντας','βοηθός ψήστη'],['Βασίλης (κάψουλα)','συσκευασία κάψουλας'],['Ανδρέας','συσκευαστική κιλού'],['Σωτήρης','τμήμα παραγγελιών'],['Πασχάλης','τμήμα παραγγελιών'],['Βαγγέλης Σολωμός','πωλητής'],['Παναγιώτης Τσινάκης','πωλητής'],['Παναγιώτης Λιόντος','διανομέας Κορινθίας']],
- 'Κατάστημα Κολωνακίου':[['Ζωγράφος','']],
- 'Άλλοι':[['Βασίλης','διοίκηση'],['Γιώργος','διοίκηση'],['Γιώργος Αγγελάκης',''],['Βαγγέλης','υπεύθυνος παραγωγής'],['Βαγγέλης QC','ποιοτικός έλεγχος'],['Λευτέρης Γούναρης','υπεύθυνος πωλήσεων'],['Αλέξανδρος Στεργιόπουλος','πωλητής'],['Πέπη','τιμολόγηση'],['Δήμητρα','τιμολόγηση'],['Φωτεινή','τιμολόγηση']]};
-const groupOf=n=>Object.keys(PEOPLE).find(g=>PEOPLE[g].some(p=>p[0]===n));
+ 'Αθήνα':['Διονύσης','Γιώργος Αγγελάκης','Γιάννης','Αντώνης','Χρύσανθος','Αναστάσης','Παναγιώτης Γιαζιτζής','Νίκος Φωτόπουλος','Κωνσταντίνος Πασλής'],
+ 'Κόρινθος':['Πέρης','Νώντας','Βασίλης','Ανδρέας','Σωτήρης','Πασχάλης','Βαγγέλης Σολωμός','Παναγιώτης Τσινάκης','Παναγιώτης Λιόντος'],
+ 'Κατάστημα Κολωνακίου':['Ζωγράφος'],
+ 'Άλλοι':['Βασίλης Ταρτάρης','Γιώργος','Βαγγέλης','Βαγγέλης QC','Λευτέρης Γούναρης','Αλέξανδρος Στεργιόπουλος','Πέπη','Δήμητρα','Φωτεινή']};
+const ALIAS={'Γιώργος QC':'Γιώργος Αγγελάκης','Βασίλης (κάψουλα)':'Βασίλης'}; // παλιά ονόματα
+const groupOf=n=>Object.keys(PEOPLE).find(g=>PEOPLE[g].includes(n));
 // Ίδια αναζήτηση για τόνους, πεζά/κεφαλαία και ελληνικά/λατινικά γράμματα που μοιάζουν (Α/A, Ρ/P ...)
 const LOOK={'Α':'A','Β':'B','Ε':'E','Ζ':'Z','Η':'H','Ι':'I','Κ':'K','Μ':'M','Ν':'N','Ο':'O','Ρ':'P','Τ':'T','Υ':'Y','Χ':'X'};
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ]/g,c=>LOOK[c]).replace(/\s+/g,' ').trim();
@@ -165,12 +166,13 @@ function put(id,p){ // p=0 διαγραφή, αλλιώς πεδία προς ε
   const k=S.meta.sid+'/'+id;S.out[k]=p===0?0:{...(S.out[k]||{}),...p};ls.set('out',S.out);send(k);refresh()}
 function entries(){const e={...S.srv},pre=S.meta.sid+'/';
   for(const k in S.out)if(k.startsWith(pre)){const id=k.slice(pre.length);if(S.out[k]===0)delete e[id];else e[id]={...e[id],...S.out[k]}}
-  return Object.entries(e).filter(([,v])=>v&&v.by&&v.qty!=null).map(([id,v])=>({id,...v})).sort((a,b)=>b.ts-a.ts)}
-$('name').innerHTML='<option value="">Διάλεξε όνομα</option>'+Object.entries(PEOPLE).map(([g,l])=>`<optgroup label="${h(g)}">${l.map(([n,ro])=>`<option value="${h(n)}">${h(n+(ro?' · '+ro:''))}</option>`).join('')}</optgroup>`).join('')+'<option value="*">Άλλο όνομα…</option>';
+  return Object.entries(e).filter(([,v])=>v&&v.by&&v.qty!=null).map(([id,v])=>({id,...v,by:ALIAS[v.by]||v.by})).sort((a,b)=>b.ts-a.ts)}
+$('name').innerHTML='<option value="">Διάλεξε όνομα</option>'+Object.entries(PEOPLE).map(([g,l])=>`<optgroup label="${h(g)}">${l.map(n=>`<option>${h(n)}</option>`).join('')}</optgroup>`).join('')+'<option value="*">Άλλο όνομα…</option>';
 $('locs').children[1].innerHTML=LOCS.map((l,i)=>`<label for="loc${i}"><input type="radio" name="loc" id="loc${i}" value="${h(l)}">${h(l)}</label>`).join('');
 const setLoc=v=>document.querySelectorAll('[name=loc]').forEach(x=>x.checked=x.value===v);
 function pick(n,loc){const g=groupOf(n);$('name').value=!n?'':g?n:'*';$('oname').hidden=$('name').value!=='*';if(n&&!g&&n!=='*')$('name2').value=n;
   setLoc(LOCS.includes(loc)?loc:LOCS.includes(g)?g:'');$('lhint').textContent=g==='Κόρινθος'?'Διάλεξε Εργοστάσιο ή Αποθήκη.':''}
+if(S.me&&ALIAS[S.me.name]){S.me.name=ALIAS[S.me.name];ls.set('me',S.me)}
 if(S.me&&!LOCS.includes(S.me.loc)){pick(S.me.name,'');S.me=null}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
