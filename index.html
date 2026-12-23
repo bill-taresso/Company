@@ -3506,7 +3506,7 @@ window.loadClientHistory=()=>{
   (lastOrder?.products||[]).forEach(p=>lastQtyMap[p.code||p.name]=p.qty||0);
 
   // Build full catalog list
-  const catalogProds=Object.values(allProductsCatalog);
+  const catalogProds=Object.values(allProductsCatalog).filter(p=>p&&!p.noOrder); // noOrder: είδη SoftOne μόνο για απογραφή
   const isFirstOrder=Object.keys(historyMap).length===0;
 
   // orderAllProds: history products + decafs always included
