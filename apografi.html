@@ -118,12 +118,14 @@ const PEOPLE={
  'Αθήνα':['Διονύσης Λυπίτκας','Γιώργος Αγγελάκης','Γιάννης Μαλαβάζος','Αντώνης','Χρύσανθος Φουντουλάκης','Αναστάσης Καραμιχάλης','Παναγιώτης Γιαζιτζής','Νίκος Φωτόπουλος','Κωνσταντίνος Πασλής','Βαγγέλης Κοντορίνης','Πέπη Μπλίτσα'],
  'Κόρινθος':['Πέρης Ρούκης','Νώντας Καλλιακάτσος','Βασίλης Γούλας','Ανδρέας Ασλάνογλου','Σωτήρης Ψυχογιός','Πασχάλης','Βαγγέλης Σολωμός','Παναγιώτης Τσινάκης','Παναγιώτης Λιόντος','Βαγγέλης Κορνάρος','Δήμητρα Μαυροειδή','Φωτεινή'],
  'Κατάστημα Κολωνακίου':['Ζωγράφος Ασλάνογλου'],
- 'Όλοι οι χώροι':['Βασίλης Ταρτάρης'],
+ 'Όλοι οι χώροι':['Βασίλης Ταρτάρης','Μαργαρίτα Αμπαδιωτάκη'],
  'Άλλοι':['Λευτέρης Γούναρης','Αλέξανδρος Στεργιόπουλος']};
 const HOME={'Δήμητρα Μαυροειδή':LOCS[0],'Φωτεινή':LOCS[0]}; // σταθερός χώρος μέσα στην Κόρινθο
 const ALIAS={'Πέπη':'Πέπη Μπλίτσα','Βαγγέλης':'Βαγγέλης Κορνάρος','Δήμητρα':'Δήμητρα Μαυροειδή','Βαγγέλης QC':'Βαγγέλης Κοντορίνης','Χρύσανθος':'Χρύσανθος Φουντουλάκης','Αναστάσης':'Αναστάσης Καραμιχάλης','Γιώργος QC':'Γιώργος Αγγελάκης','Βασίλης (κάψουλα)':'Βασίλης Γούλας','Ζωγράφος':'Ζωγράφος Ασλάνογλου','Διονύσης':'Διονύσης Λυπίτκας','Γιάννης':'Γιάννης Μαλαβάζος','Πέρης':'Πέρης Ρούκης','Νώντας':'Νώντας Καλλιακάτσος','Βασίλης':'Βασίλης Γούλας','Ανδρέας':'Ανδρέας Ασλάνογλου','Σωτήρης':'Σωτήρης Ψυχογιός'}; // παλιά ονόματα
 // Σταθερά προσωπικά links (?u=...). Μην αλλάξεις τα αριστερά: έχουν σταλεί σε κόσμο.
-const LINKS={lypitkas:'Διονύσης Λυπίτκας',aggelakis:'Γιώργος Αγγελάκης',malavazos:'Γιάννης Μαλαβάζος',antonis:'Αντώνης',fountoulakis:'Χρύσανθος Φουντουλάκης',karamichalis:'Αναστάσης Καραμιχάλης',giazitzis:'Παναγιώτης Γιαζιτζής',fotopoulos:'Νίκος Φωτόπουλος',paslis:'Κωνσταντίνος Πασλής',kontorinis:'Βαγγέλης Κοντορίνης',blitsa:'Πέπη Μπλίτσα',roukis:'Πέρης Ρούκης',kalliakatsos:'Νώντας Καλλιακάτσος',goulas:'Βασίλης Γούλας',andreas:'Ανδρέας Ασλάνογλου',psychogios:'Σωτήρης Ψυχογιός',paschalis:'Πασχάλης',solomos:'Βαγγέλης Σολωμός',tsinakis:'Παναγιώτης Τσινάκης',liontos:'Παναγιώτης Λιόντος',kornaros:'Βαγγέλης Κορνάρος',mavroeidi:'Δήμητρα Μαυροειδή',foteini:'Φωτεινή',zografos:'Ζωγράφος Ασλάνογλου',tartaris:'Βασίλης Ταρτάρης',gounaris:'Λευτέρης Γούναρης',stergiopoulos:'Αλέξανδρος Στεργιόπουλος'};
+const LINKS={lypitkas:'Διονύσης Λυπίτκας',aggelakis:'Γιώργος Αγγελάκης',malavazos:'Γιάννης Μαλαβάζος',antonis:'Αντώνης',fountoulakis:'Χρύσανθος Φουντουλάκης',karamichalis:'Αναστάσης Καραμιχάλης',giazitzis:'Παναγιώτης Γιαζιτζής',fotopoulos:'Νίκος Φωτόπουλος',paslis:'Κωνσταντίνος Πασλής',kontorinis:'Βαγγέλης Κοντορίνης',blitsa:'Πέπη Μπλίτσα',roukis:'Πέρης Ρούκης',kalliakatsos:'Νώντας Καλλιακάτσος',goulas:'Βασίλης Γούλας',andreas:'Ανδρέας Ασλάνογλου',psychogios:'Σωτήρης Ψυχογιός',paschalis:'Πασχάλης',solomos:'Βαγγέλης Σολωμός',tsinakis:'Παναγιώτης Τσινάκης',liontos:'Παναγιώτης Λιόντος',kornaros:'Βαγγέλης Κορνάρος',mavroeidi:'Δήμητρα Μαυροειδή',foteini:'Φωτεινή',zografos:'Ζωγράφος Ασλάνογλου',tartaris:'Βασίλης Ταρτάρης',ampadiotaki:'Μαργαρίτα Αμπαδιωτάκη',gounaris:'Λευτέρης Γούναρης',stergiopoulos:'Αλέξανδρος Στεργιόπουλος'};
+// Όσοι βλέπουν όλη την εταιρεία μπαίνουν στο Γραφείο και διαλέγουν χώρο μόνο όταν μετράνε
+const ALL='Όλοι οι χώροι',okLoc=(l,n)=>LOCS.includes(l)||(l===ALL&&groupOf(n)===ALL);
 const linkOf=u=>(LIVE?location.origin+location.pathname:'https://bill-taresso.github.io/Company/apografi.html')+'?u='+u;
 const groupOf=n=>Object.keys(PEOPLE).find(g=>PEOPLE[g].includes(n));
 // Ίδια αναζήτηση για τόνους, πεζά/κεφαλαία και ελληνικά/λατινικά γράμματα που μοιάζουν (Α/A, Ρ/P ...)
@@ -184,13 +186,14 @@ $('lwho').innerHTML='<option value="">Όλοι</option>'+Object.values(PEOPLE).f
 $('locs').children[1].innerHTML=LOCS.map((l,i)=>`<label for="loc${i}"><input type="radio" name="loc" id="loc${i}" value="${h(l)}">${h(l)}</label>`).join('');
 const setLoc=v=>document.querySelectorAll('[name=loc]').forEach(x=>x.checked=x.value===v);
 function pick(n,loc){const g=groupOf(n);$('name').value=!n?'':g?n:'*';$('oname').hidden=$('name').value!=='*';if(n&&!g&&n!=='*')$('name2').value=n;
-  setLoc(LOCS.includes(loc)?loc:LOCS.includes(g)?g:HOME[n]||'');$('lhint').textContent=g==='Κόρινθος'&&!HOME[n]?'Διάλεξε Εργοστάσιο ή Αποθήκη.':''}
+  setLoc(LOCS.includes(loc)?loc:LOCS.includes(g)?g:HOME[n]||'');$('lhint').textContent=g==='Κόρινθος'&&!HOME[n]?'Διάλεξε Εργοστάσιο ή Αποθήκη.':g===ALL&&!S.want?'Χωρίς χώρο βλέπεις όλη την εταιρεία. Διάλεξε χώρο μόνο για να απογράψεις.':''}
 if(S.me&&ALIAS[S.me.name]){S.me.name=ALIAS[S.me.name];ls.set('me',S.me)}
 // Προσωπικό link: μπαίνει κατευθείαν, ρωτάει μόνο χώρο αν δεν είναι δεδομένος
 const own=LINKS[(new URLSearchParams(location.search).get('u')||'').toLowerCase()];
 const fixed=n=>{S.fixed=n;$('nwrap').hidden=!!n;$('notme').hidden=!n;$('hello').textContent=n||'Ποιος απογράφει;'};
-if(own){const g=groupOf(own),l=S.me?.name===own&&LOCS.includes(S.me.loc)?S.me.loc:LOCS.includes(g)?g:HOME[own];fixed(own);if(l){S.me={name:own,loc:l};ls.set('me',S.me)}else{S.me=null;pick(own,'')}}
-if(S.me&&!LOCS.includes(S.me.loc)){pick(S.me.name,'');S.me=null}
+if(own){const g=groupOf(own),l=S.me?.name===own&&okLoc(S.me.loc,own)?S.me.loc:LOCS.includes(g)||g===ALL?g:HOME[own];fixed(own);if(l){S.me={name:own,loc:l};ls.set('me',S.me)}else{S.me=null;pick(own,'')}}
+if(S.me&&!okLoc(S.me.loc,S.me.name)){pick(S.me.name,'');S.me=null}
+if(S.me?.loc===ALL){S.tab='office';S.o='all'}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 /* ---------- Εμφάνιση ---------- */
@@ -250,7 +253,7 @@ function drawOffice(){
     <input data-mq="${h(e.id)}" id="mq-${h(e.id)}" aria-label="Κωδικός SoftOne ή λέξη" placeholder="Κωδικός SoftOne ή λέξη" autocomplete="off" value="${h(S.mq[e.id]||'')}" style="margin-top:10px"><div class="sug">${sugs(e)}</div></div>`).join('')||'<p>Όλες οι εγγραφές έχουν κωδικό.</p>';
   if(S.o==='map')$('maps').innerHTML=S.desc.length?Object.entries(S.lists).map(([id,l])=>`<h2 style="margin:16px 0 8px">${h(l.name)}</h2><div class="list">${S.desc.filter(i=>i.c.startsWith(id+'|')).map(mapRow).join('')}</div>`).join(''):'<p>Δεν υπάρχει λίστα με περιγραφές.</p>';
   if(S.o==='all'){const w=norm($('oq').value).split(' ').filter(Boolean),l=all.filter(e=>{const n=norm([e.code,e.desc,e.note,e.by,e.loc].join(' '));return w.every(x=>n.includes(x))});$('all').innerHTML=l.slice(0,200).map(e=>card(e,1)).join('')+(l.length>200?`<p class="mut" style="margin-top:12px">Φαίνονται οι 200 πιο πρόσφατες από ${l.length}. Χρησιμοποίησε την αναζήτηση.</p>`:'')||'<p>Καμία εγγραφή.</p>'}
-  if(S.o==='sum')$('sum').innerHTML=totals().map(t=>`<div class="it" style="display:flex;justify-content:space-between;gap:12px;padding:12px 0"><span><b>${h(t.desc)}</b><span class="mut">${h(t.code)}</span>${t.mix?'<span class="mut" style="color:var(--red);display:block">Έχει μετρηθεί σε διαφορετικές μονάδες</span>':''}</span><span class="q">${num(t.qty)} ${h(t.unit)}</span></div>`).join('')||'<p style="padding:16px 0">Κανένα σύνολο ακόμα.</p>';
+  if(S.o==='sum')$('sum').innerHTML=totals().map(t=>`<div class="it" style="display:flex;justify-content:space-between;gap:12px;padding:12px 0"><span><b>${h(t.desc)}</b><span class="mut">${h(t.code)}</span><span class="mut" style="display:block">${Object.entries(t.loc).map(([l,q])=>h(l+': '+num(q))).join(' · ')}</span>${t.mix?'<span class="mut" style="color:var(--red);display:block">Έχει μετρηθεί σε διαφορετικές μονάδες</span>':''}</span><span class="q">${num(t.qty)} ${h(t.unit)}</span></div>`).join('')||'<p style="padding:16px 0">Κανένα σύνολο ακόμα.</p>';
   if(S.o==='set'){$('links').innerHTML=Object.entries(LINKS).map(([u,n])=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${h(n)}</b><p class="mut" style="overflow-wrap:anywhere">${h(linkOf(u))}</p><div class="row"><button class="t" data-lc="${u}">Αντιγραφή</button>${navigator.share?`<button class="t" data-ls="${u}">Αποστολή</button>`:''}</div></div>`).join('');
     $('lists').innerHTML=Object.entries(S.lists).map(([k,l])=>`<div class="row" style="justify-content:space-between"><span><b>${h(l.name)}</b> <span class="mut">${S.desc.filter(i=>i.c.startsWith(k+'|')).length} περιγραφές${l.who?' · '+h(l.who):''}</span></span><span><button class="t" data-le="${h(k)}">Αλλαγή</button><button class="t d" data-ld="${h(k)}">Διαγραφή</button></span></div>`).join('')||'<p class="mut">Καμία λίστα.</p>';
     $('iinfo').textContent=S.items.length?`${num(S.items.length)} κωδικοί${S.meta.itemsAt?', ενημέρωση '+time(S.meta.itemsAt):''}. Νέο αρχείο αντικαθιστά τη λίστα. Οι εγγραφές μένουν.`:'Δεν έχουν περαστεί κωδικοί.';
@@ -305,7 +308,7 @@ async function activate(sid,title){
 /* ---------- Ενέργειες ---------- */
 function save(p){const id=nid();put(id,{by:S.me.name,loc:S.me.loc||'',ts:Date.now(),...p});toast(`Καταχωρίστηκε: ${num(p.qty)} ${p.unit}`,()=>put(id,0))}
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
-  if(f.id==='fstart'){let n=$('name').value;if(n==='*')n=$('name2').value.trim().replace(/\s+/g,' ');const l=document.querySelector('[name=loc]:checked')?.value;if(!n)return toast('Διάλεξε ή γράψε όνομα.');if(!l)return toast('Διάλεξε χώρο.');S.me={name:n,loc:l};ls.set('me',S.me);S.picked=false;S.cat='';autoCat();S.tab='count';return draw()}
+  if(f.id==='fstart'){let n=$('name').value;if(n==='*')n=$('name2').value.trim().replace(/\s+/g,' ');const l=document.querySelector('[name=loc]:checked')?.value||(groupOf(n)===ALL&&!S.want?ALL:'');if(!n)return toast('Διάλεξε ή γράψε όνομα.');if(!l)return toast('Διάλεξε χώρο.');S.me={name:n,loc:l};ls.set('me',S.me);S.picked=false;S.cat='';autoCat();S.want=false;S.tab=l===ALL?'office':'count';if(l===ALL)S.o='all';return draw()}
   if(f.id==='fnew'){const t=$('ntitle').value.trim();if(t){$('ntitle').value='';activate('s'+Date.now().toString(36),t)}return}
   if(f.id==='flist'){const n=$('lname').value.trim(),a=[...new Set($('ltext').value.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean))];if(!n||!a.length)return;
     const id=Object.keys(S.lists).find(k=>norm(S.lists[k].name)===norm(n))||'l'+Date.now().toString(36);putList(id,{...S.lists[id],name:n,items:JSON.stringify(a),who:$('lwho').value}).then(ok=>{if(ok){f.reset();toast(`Αποθηκεύτηκε: ${n}, ${a.length} περιγραφές.`)}});return}
@@ -314,7 +317,8 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
   if(f.dataset.edit){const r=parseQty($('eq').value);if(r.e)return toast(r.e);const p={qty:r.v,unit:unit($('eu').value),loc:$('el').value};if($('en')){const n=$('en').value.trim();if(!n)return toast('Γράψε περιγραφή.');p.note=n}document.activeElement.blur();S.edit=null;put(f.dataset.edit,p);toast('Η διόρθωση αποθηκεύτηκε.')}
 });
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){S.tab=d.tab;S.edit=null;draw();scrollTo(0,0)}
+  if(d.tab==='count'&&S.me.loc===ALL){S.want=true;pick(S.me.name,'');S.me=null;draw();toast('Διάλεξε χώρο για να απογράψεις.')}
+  else if(d.tab){S.tab=d.tab;S.edit=null;draw();scrollTo(0,0)}
   else if(d.o){S.o=d.o;S.edit=null;draw()}
   else if(d.cat!=null){S.picked=true;S.cat=d.cat;S.n=60;S.open=null;S.qty='';const x=$('cats').scrollLeft;draw();$('cats').scrollLeft=x}
   else if(d.open!=null){S.open=S.open===d.open?null:d.open;S.qty=S.det='';draw();$('iq')?.focus()}
