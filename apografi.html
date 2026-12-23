@@ -12,8 +12,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif;overflow-x:clip}
 [hidden]{display:none!important}
 h1,h2,p{margin:0}h1{font-size:22px;line-height:1.15}h2{font-size:20px;line-height:1.2}
-button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:10px}
-input,select{width:100%;padding:0 14px;border:1px solid var(--line);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit;min-height:46px;border-radius:10px}
+textarea{padding-block:10px!important}input,select,textarea{width:100%;padding:0 14px;border:1px solid var(--line);background:var(--bg)}
 button{border:1px solid var(--line);background:var(--s);padding:8px 16px;cursor:pointer}
 button.p{background:var(--gold);border-color:var(--gold);color:#17130a;font-weight:700}
 button.t{background:none;border:0;padding:8px 6px;color:var(--acc);text-decoration:underline}
@@ -59,7 +59,7 @@ main.wrap{padding-top:20px;padding-bottom:130px}
 .list{border-top:1px solid var(--line)}.it{border-bottom:1px solid var(--line)}
 .it>button{width:100%;background:none;border:0;border-radius:0;text-align:left;padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
 .it b{display:block;font-weight:700;overflow-wrap:anywhere}.q{flex:none;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.done{color:var(--ok)}.open{background:var(--s);margin-inline:-16px;padding:0 16px 14px}
+.done{color:var(--ok)}.df{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.df .w{grid-column:1/-1}.df .q1{font-size:22px;font-weight:700}.df button,.df input,.df select{min-height:54px}.open{background:var(--s);margin-inline:-16px;padding:0 16px 14px}
 .qf{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}.qf input{font-size:22px;font-weight:700;min-height:54px}.qf button{min-height:54px}
 #fab{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:2}#fab button{width:100%}
 .card{border:1px solid var(--line);border-radius:12px;padding:14px}.card+.card{margin-top:12px}
@@ -90,6 +90,9 @@ main.wrap{padding-top:20px;padding-bottom:130px}
   <div id="o-set" class="stack" hidden>
     <div class="card stack"><h2>Κωδικοί SoftOne</h2><p class="mut" id="iinfo"></p>
       <div><label for="file">Excel ειδών από το SoftOne</label><input id="file" type="file" accept=".xlsx,.xls,.csv" style="padding:10px"></div><div id="map" class="stack"></div></div>
+    <div class="card stack"><h2>Λίστες με περιγραφές</h2><p class="mut">Για είδη χωρίς κωδικό. Κάθε λίστα γίνεται κουμπί στην Καταμέτρηση.</p><div id="lists"></div>
+      <form id="flist" class="stack"><div><label for="lname">Όνομα λίστας</label><input id="lname" placeholder="π.χ. Επάνω όροφος" required></div>
+      <div><label for="ltext">Περιγραφές, μία σε κάθε γραμμή</label><textarea id="ltext" rows="8" required></textarea></div><button>Αποθήκευση λίστας</button></form></div>
     <div class="card stack"><h2>Απογραφές</h2><div id="sess"></div>
       <form id="fnew" class="stack"><div><label for="ntitle">Νέα απογραφή</label><input id="ntitle" placeholder="π.χ. Απογραφή 30/06/2027" required></div><button>Άνοιγμα νέας απογραφής</button></form></div>
   </div>
@@ -103,7 +106,7 @@ main.wrap{padding-top:20px;padding-bottom:130px}
 const $=id=>document.getElementById(id), LIVE=/(^|\.)github\.io$/.test(location.hostname);
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem('apo_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('apo_'+k,JSON.stringify(v))}catch{}}};
-const NAMES=['Βασίλης','Γιώργος','Βαγγέλης','Πέρης','Ανδρέας','Σωτήρης','Λευτέρης Γούναρης','Βαγγέλης Σολωμός','Παναγιώτης Τσινάκης','Νίκος Φωτόπουλος','Κωσταντίνος Πασλής','Παναγιώτης Γιαζιτζής','Αλέξανδρος Στεργιόπουλος','Πέπη','Δήμητρα','Φωτεινή','Διονύσης','Γιάννης'];
+const NAMES=['Βασίλης','Γιώργος','Γιώργος Αγγελάκης','Βαγγέλης','Πέρης','Ανδρέας','Σωτήρης','Λευτέρης Γούναρης','Βαγγέλης Σολωμός','Παναγιώτης Τσινάκης','Νίκος Φωτόπουλος','Κωσταντίνος Πασλής','Παναγιώτης Γιαζιτζής','Αλέξανδρος Στεργιόπουλος','Πέπη','Δήμητρα','Φωτεινή','Διονύσης','Γιάννης'];
 // Ίδια αναζήτηση για τόνους, πεζά/κεφαλαία και ελληνικά/λατινικά γράμματα που μοιάζουν (Α/A, Ρ/P ...)
 const LOOK={'Α':'A','Β':'B','Ε':'E','Ζ':'Z','Η':'H','Ι':'I','Κ':'K','Μ':'M','Ν':'N','Ο':'O','Ρ':'P','Τ':'T','Υ':'Y','Χ':'X'};
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ]/g,c=>LOOK[c]).replace(/\s+/g,' ').trim();
@@ -116,10 +119,13 @@ function parseQty(s){ s=String(s).replace(/\s/g,'');
   else if(/^\d{1,3}(\.\d{3})+$/.test(s)) return {e:`Το «${s}» δεν είναι σαφές. Γράψε ${s.replace(/\./g,'')} ή ${s.replace('.',',').replace(/0+$/,'')}.`};
   s=s.replace(',','.'); return /^\d+(\.\d+)?$/.test(s)?{v:+(+s).toFixed(3)}:{e:'Γράψε την ποσότητα με αριθμό, π.χ. 12 ή 12,5.'} }
 
-const S={tab:'count',o:'match',me:ls.get('me',null),meta:{sid:'s2026',title:'Απογραφή 31/12/2026'},items:[],srv:{},out:ls.get('out',{}),cat:'',open:null,qty:'',n:60,edit:null,on:false,ready:false,imp:null,mq:{}};
+const S={tab:'count',o:'match',me:ls.get('me',null),meta:{sid:'s2026',title:'Απογραφή 31/12/2026'},items:[],srv:{},out:ls.get('out',{}),cat:'',open:null,qty:'',n:60,edit:null,on:false,ready:false,imp:null,mq:{},det:'',lists:{},desc:[]};
 const byCode=new Map();
 const setItems=a=>{S.items=a.map(([c,d,u,k,b])=>({c,d,u:unit(u),k:k||'Χωρίς κατηγορία',b,n:norm(c+' '+d+' '+(b||''))}));byCode.clear();S.items.forEach(i=>byCode.set(i.c,i))};
 
+const UN=['τμχ','kg','κιβώτια','σακιά','πακέτα'];
+// Λίστες περιγραφών: είδη χωρίς κωδικό που περιμένουν μέτρηση
+const setLists=o=>{S.lists=o||{};S.desc=Object.entries(S.lists).flatMap(([id,l])=>{let a=[];try{a=JSON.parse(l.items)}catch{}return a.map(d=>({c:id+'|'+d,d,u:'τμχ',k:l.name,free:1,n:norm(d)}))})};
 /* ---------- Βάση ---------- */
 let DB=null;
 const DEMO=[['ΔΕΙΓΜΑ-101','Κολομβία πράσινος','kg','Πράσινος καφές'],['ΔΕΙΓΜΑ-102','Βραζιλία πράσινος','kg','Πράσινος καφές'],['ΔΕΙΓΜΑ-103','Αιθιοπία πράσινος','kg','Πράσινος καφές'],['ΔΕΙΓΜΑ-104','Γουατεμάλα πράσινος','kg','Πράσινος καφές'],['ΔΕΙΓΜΑ-201','Tigrato Blend 1kg','τμχ','Ψημένος καφές'],['ΔΕΙΓΜΑ-202','Supremo Blend 1kg','τμχ','Ψημένος καφές'],['ΔΕΙΓΜΑ-301','Ποτήρι χάρτινο 8oz','τμχ','Συσκευασία'],['ΔΕΙΓΜΑ-302','Ποτήρι χάρτινο 12oz','τμχ','Συσκευασία'],['ΔΕΙΓΜΑ-303','Σακούλα kraft 250g','τμχ','Συσκευασία'],['ΔΕΙΓΜΑ-304','Σακούλα kraft 1kg','τμχ','Συσκευασία']];
@@ -129,12 +135,13 @@ function bar(t,err){$('bar').hidden=!t;$('bar').className=err?'err':'';$('bart')
 async function start(){
   if(!LIVE){S.out={};setItems(DEMO);S.on=S.ready=true;bar('Δοκιμή με δείγματα κωδικών. Οι εγγραφές εδώ δεν αποθηκεύονται.');
     const t=Date.now();S.srv={d1:{by:'Φωτεινή',loc:'Κόρινθος',code:'ΔΕΙΓΜΑ-302',desc:'Ποτήρι χάρτινο 12oz',unit:'τμχ',qty:2400,cat:'Συσκευασία',ts:t-9e5},d2:{by:'Ανδρέας',loc:'Κόρινθος',note:'σακουλάκι καφέ του τετάρτου, kraft',unit:'τμχ',qty:350,cat:'Συσκευασία',ts:t-6e5}};return refresh()}
-  const c=ls.get('items',null);if(c)setItems(c.a);
+  const c=ls.get('items',null);if(c)setItems(c.a);setLists(ls.get('lists',null));
   refresh();
   try{const b='https://www.gstatic.com/firebasejs/9.23.0/firebase-';await load(b+'app-compat.js');await load(b+'database-compat.js')}catch(e){return fail(e)}
   firebase.initializeApp({apiKey:'AIzaSyAK2y0OOV2Q8LFYs8okBLLobKX8nSGs3Eg',authDomain:'coral-network-853f6.firebaseapp.com',databaseURL:'https://coral-network-853f6-default-rtdb.europe-west1.firebasedatabase.app',projectId:'coral-network-853f6'});
   const fdb=firebase.database();DB=fdb.ref('taresso_apografi');
   fdb.ref('.info/connected').on('value',s=>{S.on=!!s.val();refresh()});
+  DB.child('lists').on('value',s=>{setLists(s.val());ls.set('lists',S.lists);refresh()},fail);
   let sub=null;
   DB.child('meta').on('value',s=>{const m=s.val();if(m)S.meta={...S.meta,...m};
     if(m?.itemsV&&m.itemsV!==ls.get('items',{}).v)DB.child('items').once('value').then(x=>{const a=JSON.parse(x.val()||'[]');setItems(a);ls.set('items',{v:m.itemsV,a});refresh()},fail);
@@ -160,7 +167,7 @@ function toast(m,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChi
 function head(){const n=Object.keys(S.out).length,u=entries().filter(e=>!e.code).length;
   $('title').textContent=S.meta.title;$('sync').textContent=!LIVE?'Δοκιμαστική λειτουργία':n?`${n} σε αναμονή αποστολής`:S.on?'Όλα αποθηκευμένα':'Χωρίς σύνδεση';
   if(S.on&&$('bar').className==='err'&&!n)bar('');$('nb').textContent=u?` (${u})`:''}
-const tally=()=>{const m={};for(const e of entries())if(e.code)(m[e.code]??=[]).push(e);return m};
+const tally=()=>{const m={};for(const e of entries()){if(e.code)(m[e.code]??=[]).push(e);if(e.li)(m[e.li]??=[]).push(e)}return m};
 const unitsum=l=>{const m={};l.forEach(e=>m[e.unit]=(m[e.unit]||0)+e.qty);return Object.entries(m).map(([u,q])=>num(q)+' '+u).join(' + ')};
 function draw(){
   head();const v=S.me?S.tab:'start';
@@ -171,15 +178,15 @@ function draw(){
   ({start(){$('names').innerHTML=NAMES.map(n=>`<option>${h(n)}`).join('')},count:drawCount,mine:drawMine,office:drawOffice})[v]();
 }
 function drawCount(){
-  const cs={};S.items.forEach(i=>cs[i.k]=(cs[i.k]||0)+1);if(S.cat&&!cs[S.cat])S.cat='';
-  $('cats').innerHTML=S.items.length?[['','Όλα']].concat(Object.keys(cs).sort((a,b)=>a.localeCompare(b,'el')).map(c=>[c,c])).map(([v,t])=>`<button data-cat="${h(v)}" aria-pressed="${v===S.cat}">${h(t)}${v?` (${cs[v]})`:''}</button>`).join(''):'';
+  const all=[...S.desc,...S.items],ln=new Set(S.desc.map(i=>i.k)),cs={};all.forEach(i=>cs[i.k]=(cs[i.k]||0)+1);if(S.cat&&!cs[S.cat])S.cat='';
+  $('cats').innerHTML=all.length?[['','Όλα']].concat(Object.keys(cs).sort((a,b)=>ln.has(b)-ln.has(a)||a.localeCompare(b,'el')).map(c=>[c,c])).map(([v,t])=>`<button data-cat="${h(v)}" aria-pressed="${v===S.cat}">${h(t)}${v?` (${cs[v]})`:''}</button>`).join(''):'';
   const w=norm($('q').value).split(' ').filter(Boolean),t=tally();
-  const r=S.items.filter(i=>(!S.cat||i.k===S.cat)&&w.every(x=>i.n.includes(x)));
-  $('items').innerHTML=r.slice(0,S.n).map(i=>{const l=t[i.c],o=S.open===i.c;return `<div class="it${o?' open':''}"><button data-open="${h(i.c)}" aria-expanded="${o}"><span><b>${h(i.d)}</b><span class="mut">${h(i.c)}</span></span><span class="q ${l?'done':'mut'}">${l?h(unitsum(l)):h(i.u)}</span></button>${o?`
-    ${l?`<p class="mut" style="margin-bottom:10px">Ήδη μετρημένο: ${l.map(e=>h(`${e.by}${e.loc?' ('+e.loc+')':''} ${num(e.qty)}`)).join(', ')}. Η νέα ποσότητα προστίθεται.</p>`:''}
-    <form class="qf" data-save="${h(i.c)}"><input id="iq" inputmode="decimal" autocomplete="off" aria-label="Ποσότητα" placeholder="Ποσότητα" value="${h(S.qty)}"><span>${h(i.u)}</span><button class="p">Καταχώριση</button></form>`:''}</div>`}).join('')
+  const r=all.filter(i=>(!S.cat||i.k===S.cat)&&w.every(x=>i.n.includes(x)));
+  $('items').innerHTML=r.slice(0,S.n).map(i=>{const l=t[i.c],o=S.open===i.c;return `<div class="it${o?' open':''}"><button data-open="${h(i.c)}" aria-expanded="${o}"><span><b>${h(i.d)}</b><span class="mut">${i.free?'Χωρίς κωδικό':h(i.c)}</span></span><span class="q ${l?'done':'mut'}">${l?h(unitsum(l)):h(i.u)}</span></button>${o?`
+    ${l?`<p class="mut" style="margin-bottom:10px">Ήδη μετρημένο: ${l.map(e=>h(`${e.by}${e.loc?' ('+e.loc+')':''} ${num(e.qty)}${i.free?' '+e.unit+(e.note&&e.note!==i.d?' '+e.note.replace(i.d+', ',''):''):''}`)).join(', ')}. Η νέα ποσότητα προστίθεται.</p>`:''}
+    ${i.free?`<form class="df" data-save="${h(i.c)}"><input class="w" id="idet" autocomplete="off" aria-label="Μέγεθος, χρώμα ή μάρκα" placeholder="Μέγεθος, χρώμα, μάρκα (προαιρετικό)" value="${h(S.det)}"><input class="q1" id="iq" inputmode="decimal" autocomplete="off" aria-label="Ποσότητα" placeholder="Ποσότητα" value="${h(S.qty)}"><select id="iu" aria-label="Μονάδα">${UN.map(u=>`<option>${u}`).join('')}</select><button class="p w">Καταχώριση</button></form>`:`<form class="qf" data-save="${h(i.c)}"><input id="iq" inputmode="decimal" autocomplete="off" aria-label="Ποσότητα" placeholder="Ποσότητα" value="${h(S.qty)}"><span>${h(i.u)}</span><button class="p">Καταχώριση</button></form>`}`:''}</div>`}).join('')
     +(r.length>S.n?`<button data-a="more" style="width:100%;margin-top:12px">Εμφάνιση περισσότερων (${r.length-S.n})</button>`:'')
-    +(r.length?'':`<p style="padding:20px 0">${S.items.length?`Δεν βρέθηκε κωδικός${S.cat?` στην κατηγορία «${h(S.cat)}»`:''}. Μπορείς να τον γράψεις με περιγραφή από το κουμπί κάτω.`:'Δεν έχουν περαστεί ακόμα οι κωδικοί SoftOne (Γραφείο, καρτέλα Ρυθμίσεις). Μπορείς ήδη να καταχωρίζεις με περιγραφή.'}</p>`);
+    +(r.length?'':`<p style="padding:20px 0">${all.length?`Δεν βρέθηκε κωδικός${S.cat?` στην κατηγορία «${h(S.cat)}»`:''}. Μπορείς να τον γράψεις με περιγραφή από το κουμπί κάτω.`:'Δεν έχουν περαστεί ακόμα οι κωδικοί SoftOne (Γραφείο, καρτέλα Ρυθμίσεις). Μπορείς ήδη να καταχωρίζεις με περιγραφή.'}</p>`);
 }
 function card(e,office){
   if(S.edit===e.id)return `<form class="card stack" data-edit="${h(e.id)}"><b>${h(e.desc||e.note)}</b>
@@ -200,7 +207,8 @@ function drawOffice(){
     <input data-mq="${h(e.id)}" id="mq-${h(e.id)}" aria-label="Κωδικός SoftOne ή λέξη" placeholder="Κωδικός SoftOne ή λέξη" autocomplete="off" value="${h(S.mq[e.id]||'')}" style="margin-top:10px"><div class="sug">${sugs(e)}</div></div>`).join('')||'<p>Όλες οι εγγραφές έχουν κωδικό.</p>';
   if(S.o==='all'){const w=norm($('oq').value).split(' ').filter(Boolean),l=all.filter(e=>{const n=norm([e.code,e.desc,e.note,e.by,e.loc].join(' '));return w.every(x=>n.includes(x))});$('all').innerHTML=l.slice(0,200).map(e=>card(e,1)).join('')+(l.length>200?`<p class="mut" style="margin-top:12px">Φαίνονται οι 200 πιο πρόσφατες από ${l.length}. Χρησιμοποίησε την αναζήτηση.</p>`:'')||'<p>Καμία εγγραφή.</p>'}
   if(S.o==='sum')$('sum').innerHTML=totals().map(t=>`<div class="it" style="display:flex;justify-content:space-between;gap:12px;padding:12px 0"><span><b>${h(t.desc)}</b><span class="mut">${h(t.code)}</span>${t.mix?'<span class="mut" style="color:var(--red);display:block">Έχει μετρηθεί σε διαφορετικές μονάδες</span>':''}</span><span class="q">${num(t.qty)} ${h(t.unit)}</span></div>`).join('')||'<p style="padding:16px 0">Κανένα σύνολο ακόμα.</p>';
-  if(S.o==='set'){$('iinfo').textContent=S.items.length?`${num(S.items.length)} κωδικοί${S.meta.itemsAt?', ενημέρωση '+time(S.meta.itemsAt):''}. Νέο αρχείο αντικαθιστά τη λίστα. Οι εγγραφές μένουν.`:'Δεν έχουν περαστεί κωδικοί.';
+  if(S.o==='set'){$('lists').innerHTML=Object.entries(S.lists).map(([k,l])=>`<div class="row" style="justify-content:space-between"><span><b>${h(l.name)}</b> <span class="mut">${S.desc.filter(i=>i.c.startsWith(k+'|')).length} περιγραφές</span></span><span><button class="t" data-le="${h(k)}">Αλλαγή</button><button class="t d" data-ld="${h(k)}">Διαγραφή</button></span></div>`).join('')||'<p class="mut">Καμία λίστα.</p>';
+    $('iinfo').textContent=S.items.length?`${num(S.items.length)} κωδικοί${S.meta.itemsAt?', ενημέρωση '+time(S.meta.itemsAt):''}. Νέο αρχείο αντικαθιστά τη λίστα. Οι εγγραφές μένουν.`:'Δεν έχουν περαστεί κωδικοί.';
     const ss={[S.meta.sid]:S.meta.title,...S.meta.sessions};$('sess').innerHTML=Object.entries(ss).map(([k,t])=>`<div class="row" style="justify-content:space-between;min-height:48px"><span>${h(t)}</span>${k===S.meta.sid?'<b class="done">Ενεργή</b>':`<button data-act="${h(k)}">Κάνε ενεργή</button>`}</div>`).join('')}
 }
 function totals(){const m=new Map(),us={};for(const e of entries()){if(!e.code)continue;const k=e.code+'|'+e.unit;(us[e.code]??=new Set).add(e.unit).add(byCode.get(e.code)?.u||e.unit);
@@ -236,6 +244,8 @@ async function doImport(){const {o}=built(),meta={itemsV:Date.now(),itemsAt:Date
   if(LIVE){if(!DB||!S.on)return toast('Χρειάζεται σύνδεση για το πέρασμα κωδικών.');
     try{await DB.update({items:JSON.stringify(o),'meta/itemsV':meta.itemsV,'meta/itemsAt':meta.itemsAt,'meta/catMap':meta.catMap})}catch(e){return fail(e)}ls.set('items',{v:meta.itemsV,a:o})}
   Object.assign(S.meta,meta);setItems(o);S.imp=null;$('map').innerHTML='';$('file').value='';toast(`Πέρασαν ${num(o.length)} κωδικοί.`);draw()}
+async function putList(id,v){if(LIVE){if(!DB||!S.on)return toast('Χρειάζεται σύνδεση.'),false;try{await DB.update({['lists/'+id]:v})}catch(e){fail(e);return false}}
+  const o={...S.lists};if(v)o[id]=v;else delete o[id];setLists(o);draw();return true}
 async function activate(sid,title){
   if(LIVE){if(!DB||!S.on)return toast('Χρειάζεται σύνδεση.');try{await DB.update({'meta/sid':sid,'meta/title':title,['meta/sessions/'+S.meta.sid]:S.meta.title,['meta/sessions/'+sid]:title})}catch(e){return fail(e)}}
   else{S.meta={...S.meta,sessions:{...S.meta.sessions,[S.meta.sid]:S.meta.title,[sid]:title},sid,title};S.srv={};draw()}toast('Ενεργή: '+title)}
@@ -245,7 +255,9 @@ function save(p){const id=nid();put(id,{by:S.me.name,loc:S.me.loc||'',ts:Date.no
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
   if(f.id==='fstart'){const n=$('name').value.trim().replace(/\s+/g,' ');if(!n)return;S.me={name:n,loc:$('loc').value.trim()};ls.set('me',S.me);S.tab='count';return draw()}
   if(f.id==='fnew'){const t=$('ntitle').value.trim();if(t){$('ntitle').value='';activate('s'+Date.now().toString(36),t)}return}
-  if(f.dataset.save!=null){const r=parseQty($('iq').value);if(r.e)return toast(r.e);const i=byCode.get(f.dataset.save);document.activeElement.blur();S.open=null;S.qty='';return save({code:i.c,desc:i.d,unit:i.u,cat:i.k,qty:r.v})}
+  if(f.id==='flist'){const n=$('lname').value.trim(),a=[...new Set($('ltext').value.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean))];if(!n||!a.length)return;
+    const id=Object.keys(S.lists).find(k=>norm(S.lists[k].name)===norm(n))||'l'+Date.now().toString(36);putList(id,{name:n,items:JSON.stringify(a)}).then(ok=>{if(ok){f.reset();toast(`Αποθηκεύτηκε: ${n}, ${a.length} περιγραφές.`)}});return}
+  if(f.dataset.save!=null){const r=parseQty($('iq').value);if(r.e)return toast(r.e);const i=byCode.get(f.dataset.save)||S.desc.find(x=>x.c===f.dataset.save);if(!i)return;const det=S.det.trim(),u=i.free?$('iu').value:i.u;document.activeElement.blur();S.open=null;S.qty=S.det='';if(i.free)return save({note:i.d+(det?', '+det:''),li:i.c,unit:u,cat:i.k,qty:r.v});return save({code:i.c,desc:i.d,unit:i.u,cat:i.k,qty:r.v})}
   if(f.id==='free'){const d=$('fdesc').value.trim(),r=parseQty($('fqty').value);if(!d)return;if(r.e)return toast(r.e);const u=$('funit').value;f.reset();f.hidden=true;$('q').value='';return save({note:d,unit:u,cat:S.cat,qty:r.v})}
   if(f.dataset.edit){const r=parseQty($('eq').value);if(r.e)return toast(r.e);const p={qty:r.v,unit:unit($('eu').value)};if($('en')){const n=$('en').value.trim();if(!n)return toast('Γράψε περιγραφή.');p.note=n}document.activeElement.blur();S.edit=null;put(f.dataset.edit,p);toast('Η διόρθωση αποθηκεύτηκε.')}
 });
@@ -253,11 +265,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   if(d.tab){S.tab=d.tab;S.edit=null;draw();scrollTo(0,0)}
   else if(d.o){S.o=d.o;S.edit=null;draw()}
   else if(d.cat!=null){S.cat=d.cat;S.n=60;S.open=null;S.qty='';const x=$('cats').scrollLeft;draw();$('cats').scrollLeft=x}
-  else if(d.open!=null){S.open=S.open===d.open?null:d.open;S.qty='';draw();$('iq')?.focus()}
+  else if(d.open!=null){S.open=S.open===d.open?null:d.open;S.qty=S.det='';draw();$('iq')?.focus()}
   else if(d.ed){S.edit=d.ed;draw()}
   else if(d.del){const e=entries().find(x=>x.id===d.del);if(!e)return;const {id,...v}=e;put(id,0);toast('Διαγράφηκε.',()=>put(id,v))}
   else if(d.as){const i=byCode.get(d.code);delete S.mq[d.as];const e=entries().find(x=>x.id===d.as);put(d.as,{code:i.c,desc:i.d,mby:S.me.name});toast(e&&e.unit!==i.u?`Μπήκε ο ${i.c}. Προσοχή: μετρήθηκε σε ${e.unit}, το SoftOne έχει ${i.u}.`:`Μπήκε ο κωδικός ${i.c}.`,()=>put(d.as,{code:null,desc:null,mby:null}))}
   else if(d.un){put(d.un,{code:null,desc:null,mby:null});S.o='match';draw()}
+  else if(d.le){const l=S.lists[d.le];$('lname').value=l.name;$('ltext').value=JSON.parse(l.items).join('\n');$('lname').focus()}
+  else if(d.ld){const l=S.lists[d.ld];putList(d.ld,null).then(ok=>ok&&toast('Η λίστα διαγράφηκε. Οι εγγραφές μένουν.',()=>putList(d.ld,l)))}
   else if(d.act)activate(d.act,S.meta.sessions[d.act]);
   else if(d.a==='who'){$('name').value=S.me.name;$('loc').value=S.me.loc||'';S.me=null;draw()}
   else if(d.a==='more'){S.n+=100;draw()}
@@ -268,7 +282,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(d.a==='imp')doImport();
 });
 document.addEventListener('input',ev=>{const t=ev.target;
-  if(t.id==='q'){S.n=60;S.open=null;drawCount()}else if(t.id==='oq')drawOffice();else if(t.id==='iq')S.qty=t.value;
+  if(t.id==='q'){S.n=60;S.open=null;drawCount()}else if(t.id==='oq')drawOffice();else if(t.id==='iq')S.qty=t.value;else if(t.id==='idet')S.det=t.value;
   else if(t.dataset.mq){S.mq[t.dataset.mq]=t.value||undefined;const e=entries().find(x=>x.id===t.dataset.mq);if(e)t.nextElementSibling.innerHTML=sugs(e)}
   else if(t.dataset.cm)S.imp.cm[t.dataset.cm]=t.value.trim()});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='file'&&t.files[0])readFile(t.files[0]);else if(t.dataset.m){S.imp.m[t.dataset.m]=+t.value;t.blur();drawMap()}});
