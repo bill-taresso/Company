@@ -91,7 +91,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bot
   <div id="o-sum" hidden><button class="p" data-a="xls" style="width:100%;margin-bottom:12px">Κατέβασμα Excel</button><div class="list" id="sum"></div></div>
   <div id="o-set" class="stack" hidden>
     <div class="card stack"><h2>Κωδικοί SoftOne</h2><p class="mut" id="iinfo"></p>
-      <div><label for="file">Excel ειδών από το SoftOne</label><input id="file" type="file" accept=".xlsx,.xls,.csv" style="padding:10px"></div><div id="map" class="stack"></div></div>
+      <div><label for="file">Excel ειδών από το SoftOne</label><input id="file" type="file" accept=".xlsx,.xls,.csv" style="padding:10px"></div><button data-a="app">Φόρτωση από την εφαρμογή Taresso</button><div id="map" class="stack"></div></div>
     <div class="card stack"><h2>Λίστες με περιγραφές</h2><p class="mut">Για είδη χωρίς κωδικό. Κάθε λίστα γίνεται κουμπί στην Καταμέτρηση.</p><div id="lists"></div>
       <form id="flist" class="stack"><div><label for="lname">Όνομα λίστας</label><input id="lname" placeholder="π.χ. Επάνω όροφος" required></div>
       <div><label for="ltext">Περιγραφές, μία σε κάθε γραμμή</label><textarea id="ltext" rows="8" required></textarea></div><button>Αποθήκευση λίστας</button></form></div>
@@ -251,6 +251,13 @@ async function readFile(f){
     const H=rows[hi].map(String),N=H.map(norm),find=(...rs)=>{for(const r of rs){const k=norm(r.replace(/[=^]/g,'')),i=N.findIndex(x=>r[0]==='='?x===k:r[0]==='^'?x.startsWith(k):x.includes(k));if(i>=0)return i}return-1};
     S.imp={H,rows:rows.slice(hi+1),m:{code:find('=Κωδικός','^Κωδ'),desc:find('=Περιγραφή','Περιγραφή','Όνομα'),unit:find('=Μ.Μ','=ΜΜ','^Μ.Μ','Μονάδα'),cat:find('Εμπορική κατ','Κατηγορία','Ομάδα'),bar:find('Barcode')},cm:JSON.parse(S.meta.catMap||'{}')};drawMap()
   }catch(e){S.imp=null;$('map').innerHTML=`<p style="color:var(--red)">${h(/βρέθηκε/.test(e.message)?e.message:'Το αρχείο δεν διαβάστηκε. Αποθήκευσέ το ως .xlsx και δοκίμασε ξανά.')}</p>`}}
+// Κωδικοί που υπάρχουν ήδη στην εφαρμογή. Ο ίδιος κωδικός υπάρχει και ως «8» και ως «00008»: κρατάμε τον πενταψήφιο.
+async function fromApp(){
+  if(!LIVE)return toast('Λειτουργεί στην κανονική σελίδα.');if(!DB||!S.on)return toast('Χρειάζεται σύνδεση.');
+  $('map').innerHTML='<p>Διάβασμα…</p>';let v;try{v=(await DB.root.child('taresso_products').once('value')).val()||{}}catch(e){$('map').innerHTML='';return fail(e)}
+  const m={};for(const [k,p] of Object.entries(v)){if(!p?.name)continue;const c=/^\d{1,5}$/.test(k)?k.padStart(5,'0'):k,full=!!p.unit;if(m[c]&&!full)continue;
+    const cat=full?p.category||'':'',sub=(full?p.logCategory:p.category)||'';m[c]=[c,p.name,p.unit||'',/^2α/i.test(cat)||!cat?sub||cat:cat,cat,sub]}
+  S.imp={H:['Κωδικός','Περιγραφή','Μονάδα','Κατηγορία απογραφής','Κατηγορία SoftOne','Υποκατηγορία'],rows:Object.keys(m).sort().map(k=>m[k]),m:{code:0,desc:1,unit:2,cat:3,bar:-1},cm:JSON.parse(S.meta.catMap||'{}')};drawMap()}
 function built(){const {rows,m,cm}=S.imp,seen=new Set,o=[],c={};for(const r of rows){const g=k=>m[k]<0?'':String(r[m[k]]??'').trim(),code=g('code'),d=g('desc');if(!code||!d||seen.has(code))continue;seen.add(code);const k=g('cat')||'Χωρίς κατηγορία';c[k]=(c[k]||0)+1;o.push([code,d,unit(g('unit')),cm[k]||k,g('bar')])}return{o,c}}
 function drawMap(){const {H,m,cm}=S.imp,{o,c}=built(),ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);
   $('map').innerHTML=`<div class="g" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${[['code','Κωδικός'],['desc','Περιγραφή'],['unit','Μονάδα'],['cat','Κατηγορία'],['bar','Barcode']].map(([k,t])=>`<div><label for="m-${k}">${t}</label><select id="m-${k}" data-m="${k}"><option value="-1">Καμία${H.map((x,i)=>`<option value="${i}"${m[k]===i?' selected':''}>${h(x||'Στήλη '+(i+1))}`).join('')}</select></div>`).join('')}</div>
@@ -297,6 +304,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(d.a==='edit0'){S.edit=null;draw()}
   else if(d.a==='xls')exportXls();
   else if(d.a==='imp')doImport();
+  else if(d.a==='app')fromApp();
 });
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='q'){S.n=60;S.open=null;drawCount()}else if(t.id==='oq')drawOffice();else if(t.id==='iq')S.qty=t.value;else if(t.id==='idet')S.det=t.value;
