@@ -87,6 +87,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bot
 <section id="v-office" hidden>
   <div class="chips" id="otabs"></div>
   <div id="o-match"><p class="mut" style="margin:6px 0 14px">Διάλεξε τον κωδικό SoftOne. Η περιγραφή του απογράφοντα μένει ως σχόλιο.</p><div id="match"></div></div>
+  <div id="o-map" hidden><p class="mut" style="margin:6px 0 14px">Πάτα μια περιγραφή και διάλεξε τον κωδικό SoftOne. Αν αντιστοιχεί σε πολλά είδη, βάλε όλους τους κωδικούς και ο απογράφων θα διαλέγει.</p><div id="maps"></div></div>
   <div id="o-all" hidden><input id="oq" type="search" placeholder="Αναζήτηση σε όλες τις εγγραφές" aria-label="Αναζήτηση εγγραφών" autocomplete="off" style="margin-bottom:12px"><div id="all"></div></div>
   <div id="o-sum" hidden><button class="p" data-a="xls" style="width:100%;margin-bottom:12px">Κατέβασμα Excel</button><div class="list" id="sum"></div></div>
   <div id="o-set" class="stack" hidden>
@@ -94,6 +95,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bot
       <div><label for="file">Excel ειδών από το SoftOne</label><input id="file" type="file" accept=".xlsx,.xls,.csv" style="padding:10px"></div><button data-a="app">Φόρτωση από την εφαρμογή Taresso</button><div id="map" class="stack"></div></div>
     <div class="card stack"><h2>Λίστες με περιγραφές</h2><p class="mut">Για είδη χωρίς κωδικό. Κάθε λίστα γίνεται κουμπί στην Καταμέτρηση.</p><div id="lists"></div>
       <form id="flist" class="stack"><div><label for="lname">Όνομα λίστας</label><input id="lname" placeholder="π.χ. Επάνω όροφος" required></div>
+      <div><label for="lwho">Ποιος την απογράφει</label><select id="lwho"></select></div>
       <div><label for="ltext">Περιγραφές, μία σε κάθε γραμμή</label><textarea id="ltext" rows="8" required></textarea></div><button>Αποθήκευση λίστας</button></form></div>
     <div class="card stack"><h2>Απογραφές</h2><div id="sess"></div>
       <form id="fnew" class="stack"><div><label for="ntitle">Νέα απογραφή</label><input id="ntitle" placeholder="π.χ. Απογραφή 30/06/2027" required></div><button>Άνοιγμα νέας απογραφής</button></form></div>
@@ -137,7 +139,10 @@ const setItems=a=>{S.items=a.map(([c,d,u,k,b])=>({c,d,u:unit(u),k:k||'Χωρίς
 
 const UN=['τμχ','kg','κιβώτια','σακιά','πακέτα'];
 // Λίστες περιγραφών: είδη χωρίς κωδικό που περιμένουν μέτρηση
-const setLists=o=>{S.lists=o||{};S.desc=Object.entries(S.lists).flatMap(([id,l])=>{let a=[];try{a=JSON.parse(l.items)}catch{}return a.map(d=>({c:id+'|'+d,d,u:'τμχ',k:l.name,free:1,n:norm(d)}))})};
+const setLists=o=>{S.lists=o||{};S.desc=Object.entries(S.lists).flatMap(([id,l])=>{let a=[];try{a=JSON.parse(l.items)}catch{}let m={};try{m=JSON.parse(l.map||'{}')}catch{}return a.map(d=>({c:id+'|'+d,d,u:'τμχ',k:l.name,free:1,who:l.who||'',codes:m[d]||[],n:norm(d+' '+(m[d]||[]).join(' '))}))});autoCat()};
+// Όποιος έχει δική του λίστα τη βλέπει πρώτη
+const autoCat=()=>{if(S.me&&!S.picked){const l=Object.values(S.lists).find(l=>l.who===S.me.name);if(l)S.cat=l.name}};
+const opts=i=>i.codes.map(c=>byCode.get(c)).filter(Boolean);
 /* ---------- Βάση ---------- */
 let DB=null;
 const DEMO=[['ΔΕΙΓΜΑ-101','Κολομβία πράσινος','kg','Πράσινος καφές'],['ΔΕΙΓΜΑ-102','Βραζιλία πράσινος','kg','Πράσινος καφές'],['ΔΕΙΓΜΑ-103','Αιθιοπία πράσινος','kg','Πράσινος καφές'],['ΔΕΙΓΜΑ-104','Γουατεμάλα πράσινος','kg','Πράσινος καφές'],['ΔΕΙΓΜΑ-201','Tigrato Blend 1kg','τμχ','Ψημένος καφές'],['ΔΕΙΓΜΑ-202','Supremo Blend 1kg','τμχ','Ψημένος καφές'],['ΔΕΙΓΜΑ-301','Ποτήρι χάρτινο 8oz','τμχ','Συσκευασία'],['ΔΕΙΓΜΑ-302','Ποτήρι χάρτινο 12oz','τμχ','Συσκευασία'],['ΔΕΙΓΜΑ-303','Σακούλα kraft 250g','τμχ','Συσκευασία'],['ΔΕΙΓΜΑ-304','Σακούλα kraft 1kg','τμχ','Συσκευασία']];
@@ -170,6 +175,7 @@ function entries(){const e={...S.srv},pre=S.meta.sid+'/';
   for(const k in S.out)if(k.startsWith(pre)){const id=k.slice(pre.length);if(S.out[k]===0)delete e[id];else e[id]={...e[id],...S.out[k]}}
   return Object.entries(e).filter(([,v])=>v&&v.by&&v.qty!=null).map(([id,v])=>({id,...v,by:ALIAS[v.by]||v.by})).sort((a,b)=>b.ts-a.ts)}
 $('name').innerHTML='<option value="">Διάλεξε όνομα</option>'+Object.entries(PEOPLE).map(([g,l])=>`<optgroup label="${h(g)}">${l.map(n=>`<option>${h(n)}</option>`).join('')}</optgroup>`).join('')+'<option value="*">Άλλο όνομα…</option>';
+$('lwho').innerHTML='<option value="">Όλοι</option>'+Object.values(PEOPLE).flat().map(n=>`<option>${h(n)}</option>`).join('');
 $('locs').children[1].innerHTML=LOCS.map((l,i)=>`<label for="loc${i}"><input type="radio" name="loc" id="loc${i}" value="${h(l)}">${h(l)}</label>`).join('');
 const setLoc=v=>document.querySelectorAll('[name=loc]').forEach(x=>x.checked=x.value===v);
 function pick(n,loc){const g=groupOf(n);$('name').value=!n?'':g?n:'*';$('oname').hidden=$('name').value!=='*';if(n&&!g&&n!=='*')$('name2').value=n;
@@ -180,7 +186,7 @@ const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 /* ---------- Εμφάνιση ---------- */
 let dirty=false,tt;
-function refresh(){const a=document.activeElement;if(a&&a.closest('#items,#match,#all,#mine,#map')&&/INPUT|SELECT/.test(a.tagName)){dirty=true;return head()}draw()}
+function refresh(){const a=document.activeElement;if(a&&a.closest('#items,#match,#all,#mine,#map,#maps')&&/INPUT|SELECT/.test(a.tagName)){dirty=true;return head()}draw()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty){dirty=false;refresh()}},500));
 function toast(m,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{undo();t.hidden=true};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:3000)}
 function head(){const n=Object.keys(S.out).length,u=entries().filter(e=>!e.code).length;
@@ -197,13 +203,13 @@ function draw(){
   ({start(){},count:drawCount,mine:drawMine,office:drawOffice})[v]();
 }
 function drawCount(){
-  const all=[...S.desc,...S.items],ln=new Set(S.desc.map(i=>i.k)),cs={};all.forEach(i=>cs[i.k]=(cs[i.k]||0)+1);if(S.cat&&!cs[S.cat])S.cat='';
+  const mineD=S.desc.filter(i=>!i.who||i.who===S.me.name),all=[...mineD,...S.items],ln=new Set(mineD.map(i=>i.k)),cs={};all.forEach(i=>cs[i.k]=(cs[i.k]||0)+1);if(S.cat&&!cs[S.cat])S.cat='';
   $('cats').innerHTML=all.length?[['','Όλα']].concat(Object.keys(cs).sort((a,b)=>ln.has(b)-ln.has(a)||a.localeCompare(b,'el')).map(c=>[c,c])).map(([v,t])=>`<button data-cat="${h(v)}" aria-pressed="${v===S.cat}">${h(t)}${v?` (${cs[v]})`:''}</button>`).join(''):'';
   const w=norm($('q').value).split(' ').filter(Boolean),t=tally();
   const r=all.filter(i=>(!S.cat||i.k===S.cat)&&w.every(x=>i.n.includes(x)));
-  $('items').innerHTML=r.slice(0,S.n).map(i=>{const l=t[i.c],o=S.open===i.c;return `<div class="it${o?' open':''}"><button data-open="${h(i.c)}" aria-expanded="${o}"><span><b>${h(i.d)}</b><span class="mut">${i.free?'Χωρίς κωδικό':h(i.c)}</span></span><span class="q ${l?'done':'mut'}">${l?h(unitsum(l)):h(i.u)}</span></button>${o?`
+  $('items').innerHTML=r.slice(0,S.n).map(i=>{const l=t[i.c],o=S.open===i.c;return `<div class="it${o?' open':''}"><button data-open="${h(i.c)}" aria-expanded="${o}"><span><b>${h(i.d)}</b><span class="mut">${i.free?h(i.codes.join(', ')||'Χωρίς κωδικό'):h(i.c)}</span></span><span class="q ${l?'done':'mut'}">${l?h(unitsum(l)):h(i.u)}</span></button>${o?`
     ${l?`<p class="mut" style="margin-bottom:10px">Ήδη μετρημένο: ${l.map(e=>h(`${e.by}${e.loc?' ('+e.loc+')':''} ${num(e.qty)}${i.free?' '+e.unit+(e.note&&e.note!==i.d?' '+e.note.replace(i.d+', ',''):''):''}`)).join(', ')}. Η νέα ποσότητα προστίθεται.</p>`:''}
-    ${i.free?`<form class="df" data-save="${h(i.c)}"><input class="w" id="idet" autocomplete="off" aria-label="Μέγεθος, χρώμα ή μάρκα" placeholder="Μέγεθος, χρώμα, μάρκα (προαιρετικό)" value="${h(S.det)}"><input class="q1" id="iq" inputmode="decimal" autocomplete="off" aria-label="Ποσότητα" placeholder="Ποσότητα" value="${h(S.qty)}"><select id="iu" aria-label="Μονάδα">${UN.map(u=>`<option>${u}`).join('')}</select><button class="p w">Καταχώριση</button></form>`:`<form class="qf" data-save="${h(i.c)}"><input id="iq" inputmode="decimal" autocomplete="off" aria-label="Ποσότητα" placeholder="Ποσότητα" value="${h(S.qty)}"><span>${h(i.u)}</span><button class="p">Καταχώριση</button></form>`}`:''}</div>`}).join('')
+    ${i.free?`<form class="df" data-save="${h(i.c)}">${opts(i).length?`<select class="w" id="icode" aria-label="Είδος SoftOne">${opts(i).length>1?'<option value="">Διάλεξε είδος</option>':''}${opts(i).map(x=>`<option value="${h(x.c)}">${h(x.d+' · '+x.c)}</option>`).join('')}<option value="-">Άλλο, χωρίς κωδικό</option></select>`:''}<input class="w" id="idet" autocomplete="off" aria-label="Μέγεθος, χρώμα ή μάρκα" placeholder="Μέγεθος, χρώμα, μάρκα (προαιρετικό)" value="${h(S.det)}"><input class="q1" id="iq" inputmode="decimal" autocomplete="off" aria-label="Ποσότητα" placeholder="Ποσότητα" value="${h(S.qty)}"><select id="iu" aria-label="Μονάδα">${UN.map(u=>`<option>${u}`).join('')}</select><button class="p w">Καταχώριση</button></form>`:`<form class="qf" data-save="${h(i.c)}"><input id="iq" inputmode="decimal" autocomplete="off" aria-label="Ποσότητα" placeholder="Ποσότητα" value="${h(S.qty)}"><span>${h(i.u)}</span><button class="p">Καταχώριση</button></form>`}`:''}</div>`}).join('')
     +(r.length>S.n?`<button data-a="more" style="width:100%;margin-top:12px">Εμφάνιση περισσότερων (${r.length-S.n})</button>`:'')
     +(r.length?'':`<p style="padding:20px 0">${all.length?`Δεν βρέθηκε κωδικός${S.cat?` στην κατηγορία «${h(S.cat)}»`:''}. Μπορείς να τον γράψεις με περιγραφή από το κουμπί κάτω.`:'Δεν έχουν περαστεί ακόμα οι κωδικοί SoftOne (Γραφείο, καρτέλα Ρυθμίσεις). Μπορείς ήδη να καταχωρίζεις με περιγραφή.'}</p>`);
 }
@@ -214,19 +220,29 @@ function card(e,office){
   return `<div class="card"><div style="display:flex;justify-content:space-between;gap:12px"><div><b>${h(e.code?e.desc:e.note)}</b><p class="mut">${e.code?h(e.code):'Χωρίς κωδικό'}</p></div><span class="q">${num(e.qty)} ${h(e.unit)}</span></div>
     ${e.code&&e.note?`<p class="note">Σχόλιο απογραφής: ${h(e.note)}</p>`:''}<p class="mut">${office?h(e.by)+' · ':''}${e.loc?h(e.loc)+' · ':''}${time(e.ts)}</p>
     <div class="row"><button class="t" data-ed="${h(e.id)}">Διόρθωση</button>${office&&e.code&&e.note?`<button class="t" data-un="${h(e.id)}">Αλλαγή κωδικού</button>`:''}<button class="t d" data-del="${h(e.id)}">Διαγραφή</button></div></div>`}
-function drawMine(){const l=entries().filter(e=>e.by===S.me.name);$('minesum').textContent=l.length?`${l.length} εγγραφές`:'';$('mine').innerHTML=l.map(e=>card(e)).join('')||'<p>Δεν έχεις καταχωρίσει κάτι ακόμα. Ξεκίνα από την Καταμέτρηση.</p>'}
-function suggest(txt){const w=[...new Set(norm(txt).split(/[^A-ZΑ-Ω0-9]+/).filter(x=>x.length>1))];if(!w.length)return[];
-  const f=norm(txt);return S.items.map(i=>{let s=norm(i.c)===f?999:0;for(const x of w)s+=i.n.includes(x)?x.length+2:x.length>5&&i.n.includes(x.slice(0,5))?3:0;return[s,i]}).filter(x=>x[0]>2).sort((a,b)=>b[0]-a[0]||a[1].d.length-b[1].d.length).slice(0,5).map(x=>x[1])}
-const sugs=e=>suggest(S.mq[e.id]??e.note).map(i=>`<button data-as="${h(e.id)}" data-code="${h(i.c)}"><b>${h(i.c)}</b> ${h(i.d)} <span class="mut">${h(i.u)}</span></button>`).join('')||'<p class="mut" style="margin-top:8px">Κανένας κωδικός. Δοκίμασε άλλη λέξη.</p>';
+function drawMine(){const l=entries().filter(e=>e.by===S.me.name);$('minesum').textContent=l.length===1?'1 εγγραφή':l.length?`${l.length} εγγραφές`:'';$('mine').innerHTML=l.map(e=>card(e)).join('')||'<p>Δεν έχεις καταχωρίσει κάτι ακόμα. Ξεκίνα από την Καταμέτρηση.</p>'}
+function suggest(txt,n=5){const w=[...new Set(norm(txt).split(/[^A-ZΑ-Ω0-9]+/).filter(x=>x.length>1))];if(!w.length)return[];
+  const f=norm(txt);return S.items.map(i=>{let s=norm(i.c)===f?999:0;for(const x of w)s+=i.n.includes(x)?x.length+2:x.length>5&&i.n.includes(x.slice(0,5))?3:0;return[s,i]}).filter(x=>x[0]>2).sort((a,b)=>b[0]-a[0]||a[1].d.length-b[1].d.length).slice(0,n).map(x=>x[1])}
+const sugs=e=>[...new Set([...(S.mq[e.id]?[]:(S.desc.find(x=>x.c===e.li)?.codes||[]).map(c=>byCode.get(c)).filter(Boolean)),...suggest(S.mq[e.id]??e.note)])].map(i=>`<button data-as="${h(e.id)}" data-code="${h(i.c)}"><b>${h(i.c)}</b> ${h(i.d)} <span class="mut">${h(i.u)}</span></button>`).join('')||'<p class="mut" style="margin-top:8px">Κανένας κωδικός. Δοκίμασε άλλη λέξη.</p>';
+const mapSug=i=>suggest(S.lq??i.d,8).filter(x=>!i.codes.includes(x.c)).map(x=>`<button data-ma="${h(i.c)}" data-code="${h(x.c)}"><b>${h(x.c)}</b> ${h(x.d)} <span class="mut">${h(x.u)}</span></button>`).join('')||'<p class="mut" style="margin-top:8px">Κανένας κωδικός. Γράψε άλλη λέξη ή τον κωδικό.</p>';
+function mapRow(i){const o=S.mo===i.c;return `<div class="it${o?' open':''}"><button data-mo="${h(i.c)}" aria-expanded="${o}"><span><b>${h(i.d)}</b>${o&&i.codes.length?'':i.codes.map(c=>`<span class="mut" style="display:block">${h(c)} · ${h(byCode.get(c)?.d||'δεν υπάρχει στη λίστα κωδικών')}</span>`).join('')||'<span class="mut">Χωρίς κωδικό</span>'}</span><span class="q ${i.codes.length?'done':'mut'}">${i.codes.length?'Έτοιμο':'Βάλε κωδικό'}</span></button>${o?`
+  ${i.codes.map(c=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:8px"><span><b>${h(c)}</b> ${h(byCode.get(c)?.d||'')}</span><button class="t d" data-mr="${h(i.c)}" data-code="${h(c)}" style="flex:none">Αφαίρεση</button></div>`).join('')}
+  <input id="lq" data-lq="${h(i.c)}" autocomplete="off" aria-label="Κωδικός SoftOne ή λέξη" placeholder="Κωδικός SoftOne ή λέξη" value="${h(S.lq||'')}"><div class="sug">${mapSug(i)}</div>`:''}</div>`}
+async function setMap(key,fn){const i=S.desc.find(x=>x.c===key),id=key.slice(0,key.indexOf('|')),l=S.lists[id];if(!i)return;let m={};try{m=JSON.parse(l.map||'{}')}catch{}
+  const a=fn(m[i.d]||[]);if(a.length)m[i.d]=a;else delete m[i.d];if(!await putList(id,{...l,map:JSON.stringify(m)}))return;
+  // Ό,τι έχει ήδη μετρηθεί με αυτή την περιγραφή, χωρίς λεπτομέρεια, παίρνει τον μοναδικό κωδικό
+  const it=a.length===1&&byCode.get(a[0]),es=it?entries().filter(e=>e.li===key&&!e.code&&e.note===i.d):[];es.forEach(e=>put(e.id,{code:it.c,desc:it.d,mby:S.me.name}));
+  toast(a.length?`«${i.d}»: ${a.join(', ')}${es.length?es.length===1?'. Ενημερώθηκε 1 εγγραφή.':`. Ενημερώθηκαν ${es.length} εγγραφές.`:''}`:`«${i.d}»: χωρίς κωδικό`)}
 function drawOffice(){
   const all=entries(),un=all.filter(e=>!e.code);
-  $('otabs').innerHTML=[['match',`Χωρίς κωδικό (${un.length})`],['all',`Εγγραφές (${all.length})`],['sum','Σύνολα και Excel'],['set','Ρυθμίσεις']].map(([k,t])=>`<button data-o="${k}" aria-pressed="${k===S.o}">${t}</button>`).join('');
-  for(const k of ['match','all','sum','set'])$('o-'+k).hidden=k!==S.o;
+  $('otabs').innerHTML=[['match',`Χωρίς κωδικό (${un.length})`],['map',`Αντιστοίχιση λίστας (${S.desc.filter(i=>i.codes.length).length}/${S.desc.length})`],['all',`Εγγραφές (${all.length})`],['sum','Σύνολα και Excel'],['set','Ρυθμίσεις']].map(([k,t])=>`<button data-o="${k}" aria-pressed="${k===S.o}">${t}</button>`).join('');
+  for(const k of ['match','map','all','sum','set'])$('o-'+k).hidden=k!==S.o;
   if(S.o==='match')$('match').innerHTML=un.map(e=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:12px"><b>${h(e.note)}</b><span class="q">${num(e.qty)} ${h(e.unit)}</span></div><p class="mut">${h(e.by)}${e.loc?' · '+h(e.loc):''}${e.cat?' · '+h(e.cat):''} · ${time(e.ts)}</p>
     <input data-mq="${h(e.id)}" id="mq-${h(e.id)}" aria-label="Κωδικός SoftOne ή λέξη" placeholder="Κωδικός SoftOne ή λέξη" autocomplete="off" value="${h(S.mq[e.id]||'')}" style="margin-top:10px"><div class="sug">${sugs(e)}</div></div>`).join('')||'<p>Όλες οι εγγραφές έχουν κωδικό.</p>';
+  if(S.o==='map')$('maps').innerHTML=S.desc.length?Object.entries(S.lists).map(([id,l])=>`<h2 style="margin:16px 0 8px">${h(l.name)}</h2><div class="list">${S.desc.filter(i=>i.c.startsWith(id+'|')).map(mapRow).join('')}</div>`).join(''):'<p>Δεν υπάρχει λίστα με περιγραφές.</p>';
   if(S.o==='all'){const w=norm($('oq').value).split(' ').filter(Boolean),l=all.filter(e=>{const n=norm([e.code,e.desc,e.note,e.by,e.loc].join(' '));return w.every(x=>n.includes(x))});$('all').innerHTML=l.slice(0,200).map(e=>card(e,1)).join('')+(l.length>200?`<p class="mut" style="margin-top:12px">Φαίνονται οι 200 πιο πρόσφατες από ${l.length}. Χρησιμοποίησε την αναζήτηση.</p>`:'')||'<p>Καμία εγγραφή.</p>'}
   if(S.o==='sum')$('sum').innerHTML=totals().map(t=>`<div class="it" style="display:flex;justify-content:space-between;gap:12px;padding:12px 0"><span><b>${h(t.desc)}</b><span class="mut">${h(t.code)}</span>${t.mix?'<span class="mut" style="color:var(--red);display:block">Έχει μετρηθεί σε διαφορετικές μονάδες</span>':''}</span><span class="q">${num(t.qty)} ${h(t.unit)}</span></div>`).join('')||'<p style="padding:16px 0">Κανένα σύνολο ακόμα.</p>';
-  if(S.o==='set'){$('lists').innerHTML=Object.entries(S.lists).map(([k,l])=>`<div class="row" style="justify-content:space-between"><span><b>${h(l.name)}</b> <span class="mut">${S.desc.filter(i=>i.c.startsWith(k+'|')).length} περιγραφές</span></span><span><button class="t" data-le="${h(k)}">Αλλαγή</button><button class="t d" data-ld="${h(k)}">Διαγραφή</button></span></div>`).join('')||'<p class="mut">Καμία λίστα.</p>';
+  if(S.o==='set'){$('lists').innerHTML=Object.entries(S.lists).map(([k,l])=>`<div class="row" style="justify-content:space-between"><span><b>${h(l.name)}</b> <span class="mut">${S.desc.filter(i=>i.c.startsWith(k+'|')).length} περιγραφές${l.who?' · '+h(l.who):''}</span></span><span><button class="t" data-le="${h(k)}">Αλλαγή</button><button class="t d" data-ld="${h(k)}">Διαγραφή</button></span></div>`).join('')||'<p class="mut">Καμία λίστα.</p>';
     $('iinfo').textContent=S.items.length?`${num(S.items.length)} κωδικοί${S.meta.itemsAt?', ενημέρωση '+time(S.meta.itemsAt):''}. Νέο αρχείο αντικαθιστά τη λίστα. Οι εγγραφές μένουν.`:'Δεν έχουν περαστεί κωδικοί.';
     const ss={[S.meta.sid]:S.meta.title,...S.meta.sessions};$('sess').innerHTML=Object.entries(ss).map(([k,t])=>`<div class="row" style="justify-content:space-between;min-height:48px"><span>${h(t)}</span>${k===S.meta.sid?'<b class="done">Ενεργή</b>':`<button data-act="${h(k)}">Κάνε ενεργή</button>`}</div>`).join('')}
 }
@@ -279,24 +295,27 @@ async function activate(sid,title){
 /* ---------- Ενέργειες ---------- */
 function save(p){const id=nid();put(id,{by:S.me.name,loc:S.me.loc||'',ts:Date.now(),...p});toast(`Καταχωρίστηκε: ${num(p.qty)} ${p.unit}`,()=>put(id,0))}
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
-  if(f.id==='fstart'){let n=$('name').value;if(n==='*')n=$('name2').value.trim().replace(/\s+/g,' ');const l=document.querySelector('[name=loc]:checked')?.value;if(!n)return toast('Διάλεξε ή γράψε όνομα.');if(!l)return toast('Διάλεξε χώρο.');S.me={name:n,loc:l};ls.set('me',S.me);S.tab='count';return draw()}
+  if(f.id==='fstart'){let n=$('name').value;if(n==='*')n=$('name2').value.trim().replace(/\s+/g,' ');const l=document.querySelector('[name=loc]:checked')?.value;if(!n)return toast('Διάλεξε ή γράψε όνομα.');if(!l)return toast('Διάλεξε χώρο.');S.me={name:n,loc:l};ls.set('me',S.me);S.picked=false;S.cat='';autoCat();S.tab='count';return draw()}
   if(f.id==='fnew'){const t=$('ntitle').value.trim();if(t){$('ntitle').value='';activate('s'+Date.now().toString(36),t)}return}
   if(f.id==='flist'){const n=$('lname').value.trim(),a=[...new Set($('ltext').value.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean))];if(!n||!a.length)return;
-    const id=Object.keys(S.lists).find(k=>norm(S.lists[k].name)===norm(n))||'l'+Date.now().toString(36);putList(id,{name:n,items:JSON.stringify(a)}).then(ok=>{if(ok){f.reset();toast(`Αποθηκεύτηκε: ${n}, ${a.length} περιγραφές.`)}});return}
-  if(f.dataset.save!=null){const r=parseQty($('iq').value);if(r.e)return toast(r.e);const i=byCode.get(f.dataset.save)||S.desc.find(x=>x.c===f.dataset.save);if(!i)return;const det=S.det.trim(),u=i.free?$('iu').value:i.u;document.activeElement.blur();S.open=null;S.qty=S.det='';if(i.free)return save({note:i.d+(det?', '+det:''),li:i.c,unit:u,cat:i.k,qty:r.v});return save({code:i.c,desc:i.d,unit:i.u,cat:i.k,qty:r.v})}
+    const id=Object.keys(S.lists).find(k=>norm(S.lists[k].name)===norm(n))||'l'+Date.now().toString(36);putList(id,{...S.lists[id],name:n,items:JSON.stringify(a),who:$('lwho').value}).then(ok=>{if(ok){f.reset();toast(`Αποθηκεύτηκε: ${n}, ${a.length} περιγραφές.`)}});return}
+  if(f.dataset.save!=null){const r=parseQty($('iq').value);if(r.e)return toast(r.e);const i=byCode.get(f.dataset.save)||S.desc.find(x=>x.c===f.dataset.save);if(!i)return;const cv=$('icode')?.value;if(cv==='')return toast('Διάλεξε είδος ή «Άλλο, χωρίς κωδικό».');const cd=byCode.get(cv),det=S.det.trim(),u=i.free?$('iu').value:i.u;document.activeElement.blur();S.open=null;S.qty=S.det='';if(i.free)return save({...(cd?{code:cd.c,desc:cd.d}:{}),note:i.d+(det?', '+det:''),li:i.c,unit:u,cat:i.k,qty:r.v});return save({code:i.c,desc:i.d,unit:i.u,cat:i.k,qty:r.v})}
   if(f.id==='free'){const d=$('fdesc').value.trim(),r=parseQty($('fqty').value);if(!d)return;if(r.e)return toast(r.e);const u=$('funit').value;f.reset();f.hidden=true;$('q').value='';return save({note:d,unit:u,cat:S.cat,qty:r.v})}
   if(f.dataset.edit){const r=parseQty($('eq').value);if(r.e)return toast(r.e);const p={qty:r.v,unit:unit($('eu').value),loc:$('el').value};if($('en')){const n=$('en').value.trim();if(!n)return toast('Γράψε περιγραφή.');p.note=n}document.activeElement.blur();S.edit=null;put(f.dataset.edit,p);toast('Η διόρθωση αποθηκεύτηκε.')}
 });
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){S.tab=d.tab;S.edit=null;draw();scrollTo(0,0)}
   else if(d.o){S.o=d.o;S.edit=null;draw()}
-  else if(d.cat!=null){S.cat=d.cat;S.n=60;S.open=null;S.qty='';const x=$('cats').scrollLeft;draw();$('cats').scrollLeft=x}
+  else if(d.cat!=null){S.picked=true;S.cat=d.cat;S.n=60;S.open=null;S.qty='';const x=$('cats').scrollLeft;draw();$('cats').scrollLeft=x}
   else if(d.open!=null){S.open=S.open===d.open?null:d.open;S.qty=S.det='';draw();$('iq')?.focus()}
   else if(d.ed){S.edit=d.ed;draw()}
   else if(d.del){const e=entries().find(x=>x.id===d.del);if(!e)return;const {id,...v}=e;put(id,0);toast('Διαγράφηκε.',()=>put(id,v))}
   else if(d.as){const i=byCode.get(d.code);delete S.mq[d.as];const e=entries().find(x=>x.id===d.as);put(d.as,{code:i.c,desc:i.d,mby:S.me.name});toast(e&&e.unit!==i.u?`Μπήκε ο ${i.c}. Προσοχή: μετρήθηκε σε ${e.unit}, το SoftOne έχει ${i.u}.`:`Μπήκε ο κωδικός ${i.c}.`,()=>put(d.as,{code:null,desc:null,mby:null}))}
+  else if(d.mo){S.mo=S.mo===d.mo?null:d.mo;S.lq=undefined;drawOffice()}
+  else if(d.ma){S.lq=undefined;setMap(d.ma,a=>[...new Set([...a,d.code])])}
+  else if(d.mr)setMap(d.mr,a=>a.filter(c=>c!==d.code));
   else if(d.un){put(d.un,{code:null,desc:null,mby:null});S.o='match';draw()}
-  else if(d.le){const l=S.lists[d.le];$('lname').value=l.name;$('ltext').value=JSON.parse(l.items).join('\n');$('lname').focus()}
+  else if(d.le){const l=S.lists[d.le];$('lname').value=l.name;$('lwho').value=l.who||'';$('ltext').value=JSON.parse(l.items).join('\n');$('lname').focus()}
   else if(d.ld){const l=S.lists[d.ld];putList(d.ld,null).then(ok=>ok&&toast('Η λίστα διαγράφηκε. Οι εγγραφές μένουν.',()=>putList(d.ld,l)))}
   else if(d.act)activate(d.act,S.meta.sessions[d.act]);
   else if(d.a==='who'){pick(S.me.name,S.me.loc);S.me=null;draw()}
@@ -311,6 +330,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='q'){S.n=60;S.open=null;drawCount()}else if(t.id==='oq')drawOffice();else if(t.id==='iq')S.qty=t.value;else if(t.id==='idet')S.det=t.value;
   else if(t.dataset.mq){S.mq[t.dataset.mq]=t.value||undefined;const e=entries().find(x=>x.id===t.dataset.mq);if(e)t.nextElementSibling.innerHTML=sugs(e)}
+  else if(t.dataset.lq){S.lq=t.value||undefined;const i=S.desc.find(x=>x.c===t.dataset.lq);if(i)t.nextElementSibling.innerHTML=mapSug(i)}
   else if(t.dataset.cm)S.imp.cm[t.dataset.cm]=t.value.trim()});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='name')pick(t.value,'');else if(t.id==='file'&&t.files[0])readFile(t.files[0]);else if(t.dataset.m){S.imp.m[t.dataset.m]=+t.value;t.blur();drawMap()}});
 start();
